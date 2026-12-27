@@ -3,9 +3,11 @@
 
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { FONT, S, gridCols, staggerIn, CALM_COLUMN } from '../theme';
+import { FONT, S, CALM_COLUMN } from '../theme';
 import { useApp } from '../state/AppContext';
-import { Badge, Button, Card, Empty, Field } from '../components/UI';
+import { Button, Card, Empty, Field } from '../components/UI';
+import { Panel } from '../components/Calm';
+import { Section } from '../components/Section';
 import { PageHeader, PanelLabel } from '../components/PageHeader';
 import { copyText } from '../utils/download';
 import { filterTenants } from '../utils/events.mjs';
@@ -17,7 +19,6 @@ import { filterTenants } from '../utils/events.mjs';
 export function TenantsScreen() {
   const { width } = useWindowDimensions();
   const { C, tenants, tenantTemplates, putTenant, deleteTenant, purgeTenant, confirm, loading, showToast } = useApp();
-  const cols = gridCols(width);
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [creds, setCreds] = useState(null);
@@ -124,46 +125,36 @@ export function TenantsScreen() {
       {tenants.length && !shownTenants.length ? (
         <Empty icon="search" title="No matching tenants" body="No tenants match your search." />
       ) : tenants.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
+        <Panel style={{ paddingVertical: S[2] }}>
           {shownTenants.map((t, i) => (
-            <View key={t.id} style={{ width: `${100 / cols}%`, padding: 7 }}>
-              <Card style={staggerIn(i)}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S[3] }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: C.text, fontSize: 18, fontWeight: '700', fontFamily: FONT.display }}>{t.name || t.id}</Text>
-                    <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18, marginTop: S[1] + 2 }}>{t.description || t.id}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', gap: S[1] + 2 }}>
-                    <Badge state={t.status === 'purged' ? 'failed' : 'healthy'} label={t.status?.toUpperCase() || 'ACTIVE'} />
-                    {t.builtin ? <Badge state="notifying" label="TEMPLATE" /> : null}
-                  </View>
-                </View>
-
-                <PanelLabel>Registry</PanelLabel>
-                <Text style={{ color: C.muted, fontSize: 11, fontFamily: FONT.mono, lineHeight: 17 }}>
-                  id: {t.id}{'\n'}
-                  template: {t.template_id || 'none'}{'\n'}
-                  created: {t.created_at ? new Date(t.created_at).toLocaleString() : '—'}
-                </Text>
-
-                <View style={{ flexDirection: 'row', gap: S[2], marginTop: S[4], flexWrap: 'wrap' }}>
-                  <Button
-                    title="Edit"
-                    kind="secondary"
-                    compact
-                    disabled={loading}
-                    onPress={() => {
-                      setCreating(false);
-                      setEditingId(t.id);
-                    }}
-                  />
-                  <Button title="Purge data" kind="secondary" compact disabled={loading} onPress={() => onPurge(t)} />
-                  <Button title="Delete" kind="danger" compact disabled={loading} onPress={() => onDelete(t)} />
-                </View>
-              </Card>
-            </View>
+            <Section
+              key={t.id}
+              first={i === 0}
+              title={t.name || t.id}
+              sub={[t.id, t.template_id ? `${t.template_id} template` : null, t.builtin ? 'built in' : null].filter(Boolean).join(' · ')}
+              right={<Text style={{ color: t.status === 'purged' ? C.red : C.muted, fontSize: 15 }}>{t.status === 'purged' ? 'Purged' : 'Active'}</Text>}
+            >
+              {t.description ? <Text style={{ color: C.muted, fontSize: 15, lineHeight: 22 }}>{t.description}</Text> : null}
+              <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19, marginTop: t.description ? S[2] : 0 }}>
+                Created {t.created_at ? new Date(t.created_at).toLocaleString() : '—'}
+              </Text>
+              <View style={{ flexDirection: 'row', gap: S[2], marginTop: S[4], flexWrap: 'wrap' }}>
+                <Button
+                  title="Edit"
+                  kind="secondary"
+                  compact
+                  disabled={loading}
+                  onPress={() => {
+                    setCreating(false);
+                    setEditingId(t.id);
+                  }}
+                />
+                <Button title="Purge data" kind="secondary" compact disabled={loading} onPress={() => onPurge(t)} />
+                <Button title="Delete" kind="danger" compact disabled={loading} onPress={() => onDelete(t)} />
+              </View>
+            </Section>
           ))}
-        </View>
+        </Panel>
       ) : (
         <Empty icon="users" title="No tenants yet" body="Add one above, optionally starting from a built-in template." />
       )}
@@ -191,7 +182,7 @@ function TenantForm({ putTenant, templates, loading, showToast, editing, onSaved
     }).then((result) => {
       if (result?.demo_password) {
         onCreds?.({ id: result.id, user: result.demo_user || 'demo', password: result.demo_password });
-        showToast(`"${result.id}" ready — copy its demo login from the panel below`, 'blue');
+        showToast(`"${result.id}" ready — copy its demo login now, it is shown once`, 'blue');
       } else if (isEdit) {
         showToast(`Saved "${result.id}"`, 'green');
       }
