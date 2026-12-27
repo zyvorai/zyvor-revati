@@ -29,7 +29,7 @@ function AppBody() {
   if (!session)
     return (
       <>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle={barStyle} />
         <LoginScreen />
       </>
     );

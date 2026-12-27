@@ -3,16 +3,16 @@
 
 import React, { useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { FONT, S, gridCols, CALM_COLUMN } from '../theme';
+import { FONT, S, CALM_COLUMN } from '../theme';
 import { useApp } from '../state/AppContext';
 import { Button, Card, Field } from '../components/UI';
 import { PageHeader } from '../components/PageHeader';
-import { ScenarioStoreCard } from '../components/StoreCard';
+import { Panel } from '../components/Calm';
+import { Section } from '../components/Section';
 
 export function SimulatorScreen() {
   const { width } = useWindowDimensions();
   const { C, scenarios, simulate, createEvent, putScenario, deleteScenario, confirm, isAdmin, loading } = useApp();
-  const cols = gridCols(width);
   const [type, setType] = useState('crop.advisory');
   const [severity, setSeverity] = useState('info');
   const [source, setSource] = useState('console-intake');
@@ -44,37 +44,37 @@ export function SimulatorScreen() {
       ) : null}
 
       {scenarios.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
-          {scenarios.map((s) => (
-              <View key={s.id} style={{ width: `${100 / cols}%`, padding: 7 }}>
-                <ScenarioStoreCard scenario={s}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Button
-                      title="Run scenario"
-                      icon="play"
-                      compact
-                      disabled={loading || !s.enabled}
-                      onPress={() => simulate(s.id)}
-                    />
-                    {isAdmin ? (
-                      <Button
-                        title="Delete"
-                        icon="trash-2"
-                        kind="danger"
-                        compact
-                        disabled={loading}
-                        onPress={async () => {
-                          if (await confirm('Delete scenario?', `"${s.label}" will be removed permanently.`)) {
-                            deleteScenario(s.id);
-                          }
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                </ScenarioStoreCard>
-              </View>
-            ))}
-        </View>
+        <Panel style={{ paddingVertical: S[2] }}>
+          {scenarios.map((s, i) => (
+            <Section
+              key={s.id}
+              first={i === 0}
+              title={s.label || s.id}
+              sub={[s.enabled ? null : 'Off', s.description || s.type].filter(Boolean).join(' · ')}
+              right={<Button title="Run scenario" icon="play" compact disabled={loading || !s.enabled} onPress={() => simulate(s.id)} />}
+            >
+              <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19, fontFamily: FONT.mono }}>
+                {[s.type, s.severity, s.tag].filter(Boolean).join(' · ')}
+              </Text>
+              {isAdmin ? (
+                <View style={{ flexDirection: 'row', marginTop: S[4] }}>
+                  <Button
+                    title="Delete"
+                    icon="trash-2"
+                    kind="danger"
+                    compact
+                    disabled={loading}
+                    onPress={async () => {
+                      if (await confirm('Delete scenario?', `"${s.label}" will be removed permanently.`)) {
+                        deleteScenario(s.id);
+                      }
+                    }}
+                  />
+                </View>
+              ) : null}
+            </Section>
+          ))}
+        </Panel>
       ) : (
         <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
           <Text style={{ color: C.text, fontSize: 15, fontWeight: '700', fontFamily: FONT.display }}>No scenarios yet</Text>
@@ -84,14 +84,12 @@ export function SimulatorScreen() {
         </Card>
       )}
 
-      <View style={{ marginTop: 32 }}>
-        <PageHeader section
-          eyebrow="Intake"
+      <Panel style={{ paddingVertical: S[2], marginTop: S[5] }}>
+        <Section
+          first
           title="Custom event"
           sub="Posts through the same durable accept path as Pub/Sub push — including idempotency suppression."
-          style={{ marginBottom: S[4] }}
-        />
-        <Card>
+        >
           <Field label="TYPE" value={type} onChangeText={setType} mono />
           <Field label="SEVERITY" value={severity} onChangeText={setSeverity} mono />
           <Field label="SOURCE" value={source} onChangeText={setSource} mono />
@@ -111,8 +109,8 @@ export function SimulatorScreen() {
               }
             />
           </View>
-        </Card>
-      </View>
+        </Section>
+      </Panel>
     </ScrollView>
   );
 }

@@ -26,7 +26,8 @@ function formatLoginError(message) {
 }
 
 export function LoginScreen() {
-  const { login, loginOidc, startOidcBrowser, loading, error, apiURL, applyBase, oidc } = useApp();
+  const { login, loginOidc, startOidcBrowser, loading, error, apiURL, applyBase, oidc, mode } = useApp();
+  const ink = mode === 'dark' ? '#f5f5f7' : '#1d1d1f';
   const [step, setStep] = useState('identify'); // 'identify' | 'password'
   const [username, setUsername] = useState('demo');
   const [password, setPassword] = useState('demo');
@@ -53,7 +54,6 @@ export function LoginScreen() {
 
   useEffect(() => {
     document.title = 'Sign in · Revati';
-    document.documentElement.style.colorScheme = 'light';
     const remembered = localStorage.getItem(REMEMBER_FLAG_KEY) === 'true';
     const saved = localStorage.getItem(REMEMBER_USER_KEY);
     if (remembered && saved) {
@@ -163,7 +163,7 @@ export function LoginScreen() {
           title="zyvor.dev"
         >
           <span className="login-brand-lockup">
-            <ZyvorLockup size={36} wordmarkColor="#1d1d1f" />
+            <ZyvorLockup size={36} wordmarkColor={ink} />
             <span className="login-brand-product">Revati</span>
           </span>
         </a>
@@ -282,7 +282,7 @@ export function LoginScreen() {
       ) : (
         <form key="password" className="login-apple-step" onSubmit={handleSubmit} aria-label="Password">
           <button type="button" onClick={handleBack} className="login-apple-identity" aria-label="Change account">
-            <Feather name="chevron-left" size={14} color="#1d1d1f" />
+            <Feather name="chevron-left" size={14} color={ink} />
             <span className="login-apple-identity-name">{username.trim()}</span>
           </button>
           <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />

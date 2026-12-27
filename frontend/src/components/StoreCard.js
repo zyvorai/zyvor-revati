@@ -146,28 +146,6 @@ export function dlqStoreCardProps(job) {
   };
 }
 
-export function DLQStoreCard({ job, children, style }) {
-  return <StoreCard {...dlqStoreCardProps(job)} style={style}>{children}</StoreCard>;
-}
-
-export function scenarioStoreCardProps(scenario) {
-  const tag = (scenario.tag || scenario.type || 'SCENARIO').toUpperCase();
-  return {
-    eyebrow: scenario.enabled ? tag : `${tag} · OFF`,
-    title: scenario.label || scenario.id,
-    tagline: scenario.description || scenario.type,
-    meta: scenario.type,
-  };
-}
-
-export function ScenarioStoreCard({ scenario, children, style }) {
-  return (
-    <StoreCard {...scenarioStoreCardProps(scenario)} style={[{ minHeight: 210, opacity: scenario.enabled ? 1 : 0.55 }, style]}>
-      {children}
-    </StoreCard>
-  );
-}
-
 export function StoreCardSkeleton({ width = 280 }) {
   const { C } = useApp();
   return (

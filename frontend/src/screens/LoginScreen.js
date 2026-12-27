@@ -6,17 +6,13 @@ import { Pressable, Text, View } from 'react-native';
 import { useApp } from '../state/AppContext';
 import { Field } from '../components/UI';
 import { ZyvorLockup } from '../components/BrandMark';
-import { FONT, LIGHT, R, ZYVOR_ORANGE } from '../theme';
+import { FONT, R, ZYVOR_ORANGE } from '../theme';
 
 const REMEMBER_USER_KEY = 'revati-login-remember-username';
 const REMEMBER_FLAG_KEY = 'revati-login-remember-me';
 
-// Always light + brand orange here, regardless of the app's dark/light
-// toggle — mirrors the web login, which is likewise pinned to light chrome.
-const C = LIGHT;
-
 export function LoginScreen() {
-  const { login, loading, error, apiURL, applyBase } = useApp();
+  const { C, login, loading, error, apiURL, applyBase } = useApp();
   const [username, setUsername] = useState('demo');
   const [password, setPassword] = useState('demo');
   const [tenant, setTenant] = useState('');
