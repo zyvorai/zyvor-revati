@@ -3,14 +3,19 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { FONT, S, gridCols, staggerIn, CALM_COLUMN } from '../theme';
+import { FONT, S, CALM_COLUMN } from '../theme';
 import { useApp } from '../state/AppContext';
-import { Badge, Button, Card, Empty, SkeletonCard } from '../components/UI';
-import { GlassChip } from '../components/GlassKit';
+import { Button, Empty, SkeletonCard } from '../components/UI';
+import { Panel } from '../components/Calm';
 import { PageHeader } from '../components/PageHeader';
 import { ReviewQueue } from '../components/ReviewQueue';
 import { ago } from '../utils/reliability.mjs';
 import { actionKindLabel, countByState, effectiveActionState, isVerifiableAction } from '../utils/events.mjs';
+
+const stateWords = (state) => {
+  const words = (state || 'unknown').replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 
 /** Cross-event list of action intents, with manual verification for operators. */
 export function ActionsScreen() {
@@ -20,10 +25,6 @@ export function ActionsScreen() {
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState(null);
-  const cols = gridCols(width, [
-    [1400, 3],
-    [900, 2],
-  ]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,59 +81,47 @@ export function ActionsScreen() {
       />
       <ReviewQueue />
       {items.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: S[4] }}>
-          <GlassChip label={`${items.length} actions`} tone="muted" />
-          {Object.entries(counts).map(([state, n]) => (
-            <GlassChip key={state} label={`${n} ${state.replaceAll('_', ' ')}`} tone={state === 'verified' ? 'healthy' : state === 'failed' ? 'critical' : state === 'rolled_back' || state === 'rolling_back' ? 'warning' : 'muted'} />
-          ))}
-        </View>
+        <Text style={{ color: C.muted, fontSize: 15, textAlign: 'center', marginBottom: S[4], fontFamily: FONT.body }}>
+          {[`${items.length} actions`, ...Object.entries(counts).map(([state, n]) => `${n} ${state.replaceAll('_', ' ')}`)].join(' · ')}
+        </Text>
       ) : null}
       {!loaded ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
-          {[0, 1, 2].map((i) => (
-            <View key={i} style={{ width: `${100 / cols}%`, padding: 7 }}>
-              <SkeletonCard />
-            </View>
-          ))}
-        </View>
+        <SkeletonCard />
       ) : !items.length ? (
         <Empty icon="zap" title="No actions yet" body="Approve and execute an action from an event to see it here." />
       ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
+        <Panel style={{ paddingVertical: S[2] }}>
           {rows.map((a, i) => (
-            <View key={a.id} style={{ width: `${100 / cols}%`, padding: 7, ...staggerIn(i) }}>
-              <Card elevated style={{ height: '100%' }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                  <Text style={{ color: C.text, fontSize: 16, fontWeight: '700', fontFamily: FONT.display, flex: 1 }} numberOfLines={2}>
+            <View key={a.id} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: C.line, paddingVertical: S[4] }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S[4] }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }} numberOfLines={2}>
                     {a.command}
                   </Text>
-                  <Badge state={a.state === 'rolled_back' ? 'compensated' : a.state === 'rolling_back' ? 'compensating' : a.state} label={(a.state || 'unknown').replaceAll('_', ' ')} />
-                </View>
-                {actionKindLabel(a) ? (
-                  <Text style={{ color: C.amber, fontSize: 12, fontWeight: '700', marginTop: 4, fontFamily: FONT.body }}>
-                    {actionKindLabel(a)} of {a.compensates_action_id}
-                  </Text>
-                ) : null}
-                <Text style={{ color: C.muted, fontSize: 13, marginTop: 4, fontFamily: FONT.body }} numberOfLines={1}>
-                  Target: {a.target || '—'}
-                </Text>
-                <Text style={{ color: C.muted2, fontSize: 12, marginTop: 2, fontFamily: FONT.mono }} numberOfLines={1}>
-                  {a.id} · {a.created_at ? ago(a.created_at) : ''}
-                </Text>
-                {a.error ? <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>{a.error}</Text> : null}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S[2] + 2, marginTop: S[3] }}>
-                  {a.event_id ? <Button title="Open event" icon="external-link" kind="secondary" compact onPress={() => openEvent(a.event_id)} /> : null}
-                  {isAdmin && isVerifiableAction(a) ? (
-                    <>
-                      <Button title="Mark verified" icon="check" compact disabled={busyId === a.id} onPress={() => verify(a, 'verified')} />
-                      <Button title="Record failure" icon="x" kind="danger" compact disabled={busyId === a.id} onPress={() => verify(a, 'failed')} />
-                    </>
+                  {actionKindLabel(a) ? (
+                    <Text style={{ color: C.amber, fontSize: 13, marginTop: 2, fontFamily: FONT.body }}>
+                      {actionKindLabel(a)} of {a.compensates_action_id}
+                    </Text>
                   ) : null}
+                  <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 2, fontFamily: FONT.body }}>
+                    {[`Target: ${a.target || '—'}`, a.id, a.created_at ? ago(a.created_at) : ''].filter(Boolean).join(' · ')}
+                  </Text>
+                  {a.error ? <Text style={{ color: C.red, fontSize: 13, marginTop: 4 }}>{a.error}</Text> : null}
                 </View>
-              </Card>
+                <Text style={{ color: a.state === 'failed' ? C.red : C.muted, fontSize: 15 }}>{stateWords(a.state)}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S[2] + 2, marginTop: S[3] }}>
+                {a.event_id ? <Button title="Open event" icon="external-link" kind="secondary" compact onPress={() => openEvent(a.event_id)} /> : null}
+                {isAdmin && isVerifiableAction(a) ? (
+                  <>
+                    <Button title="Mark verified" icon="check" compact disabled={busyId === a.id} onPress={() => verify(a, 'verified')} />
+                    <Button title="Record failure" icon="x" kind="danger" compact disabled={busyId === a.id} onPress={() => verify(a, 'failed')} />
+                  </>
+                ) : null}
+              </View>
             </View>
           ))}
-        </View>
+        </Panel>
       )}
     </ScrollView>
   );

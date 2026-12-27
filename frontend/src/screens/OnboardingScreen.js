@@ -5,7 +5,8 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { FONT, S, CALM_COLUMN } from '../theme';
 import { useApp } from '../state/AppContext';
-import { Button, Card } from '../components/UI';
+import { Button } from '../components/UI';
+import { Panel, PanelTitle } from '../components/Calm';
 import { PageHeader } from '../components/PageHeader';
 import { PolicyForm } from './PoliciesScreen';
 import { NewScenarioForm } from './SimulatorScreen';
@@ -34,73 +35,82 @@ export function OnboardingConsole() {
         sub="Define the event types you care about and the reliability contract that governs them."
       />
 
-      <View style={{ gap: 18 }}>
+      <View style={{ gap: S[7] }}>
         <View>
-          <Text style={stepLabel(C)}>STEP 1 · POLICY</Text>
-          <Text style={{ color: C.text, fontSize: 15, fontWeight: '800', marginBottom: 10 }}>
-            What reliability contract should govern your events?
-          </Text>
+          <Step n={1} name="Policy" done={policyDone} title="What reliability contract should govern your events?" />
           {policyDone ? (
-            <Card>
-              <Text style={{ color: C.green, fontSize: 12, fontWeight: '800' }}>✓ Policy configured</Text>
-            </Card>
+            <Panel>
+              <Text style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }}>✓ Policy configured</Text>
+            </Panel>
           ) : (
             <>
-              <Card style={{ marginBottom: 12 }}>
-                <Text style={{ color: C.text, fontSize: 13, fontWeight: '700' }}>Fastest path: pick a category</Text>
-                <Text style={{ color: C.muted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
+              <Panel>
+                <PanelTitle>Fastest path: pick a category</PanelTitle>
+                <Text style={{ color: C.muted, fontSize: 16, lineHeight: 24, fontFamily: FONT.body }}>
                   Farm, Firewater, Remote-Edge, and Fleet are generic templates you can apply in one step — they create the
                   policy, wire the action target, and seed the matching relay-edge simulator for you.
                 </Text>
-                <View style={{ marginTop: 10 }}>
+                <View style={{ marginTop: S[4], alignItems: 'flex-start' }}>
                   <Button title="Go to Categories" kind="secondary" compact onPress={() => setScreen('categories')} />
                 </View>
-              </Card>
-              <Text style={{ color: C.muted2, fontSize: 11, marginBottom: 8 }}>— or build a custom policy from scratch —</Text>
+              </Panel>
+              <Text style={{ color: C.muted, fontSize: 15, textAlign: 'center', marginBottom: S[4] + 4, fontFamily: FONT.body }}>
+                — or build a custom policy from scratch —
+              </Text>
               <PolicyForm policy={{}} putPolicy={putPolicy} loading={loading} onSaved={() => setPolicyDone(true)} />
             </>
           )}
         </View>
 
         <View>
-          <Text style={stepLabel(C)}>STEP 2 · SCENARIO</Text>
-          <Text style={{ color: C.text, fontSize: 15, fontWeight: '800', marginBottom: 10 }}>
-            Add a sample event you can run from the Simulator
-          </Text>
+          <Step n={2} name="Scenario" done={scenarioDone} title="Add a sample event you can run from the Simulator" />
           {scenarioDone ? (
-            <Card>
-              <Text style={{ color: C.green, fontSize: 12, fontWeight: '800' }}>✓ Scenario configured</Text>
-            </Card>
+            <Panel>
+              <Text style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }}>✓ Scenario configured</Text>
+            </Panel>
           ) : (
             <NewScenarioForm putScenario={putScenario} loading={loading} onSaved={() => setScenarioDone(true)} />
           )}
         </View>
 
         {policyDone && scenarioDone ? (
-          <Card elevated>
-            <Text style={{ color: C.accent, fontSize: 14, fontWeight: '900' }}>You're set up.</Text>
-            <Text style={{ color: C.muted, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+          <Panel>
+            <PanelTitle>You're set up.</PanelTitle>
+            <Text style={{ color: C.muted, fontSize: 16, lineHeight: 24, fontFamily: FONT.body }}>
               Next: open Settings to configure OIDC, action targets, verify probe, and notify channels remotely — no on-site visit required for Revati config.
             </Text>
-            <View style={{ marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <View style={{ marginTop: S[4], flexDirection: 'row', flexWrap: 'wrap', gap: S[4] }}>
               <PressableLink label="Go to Settings" onPress={() => setScreen('settings')} />
               <PressableLink label="Go to Simulator" onPress={() => setScreen('simulator')} />
               <PressableLink label="Go to Dashboard" onPress={() => setScreen('dashboard')} />
             </View>
-          </Card>
+          </Panel>
         ) : null}
       </View>
     </>
   );
 }
 
+// Centred like the page header above it: where you are, then the question.
+function Step({ n, name, done, title }) {
+  const { C } = useApp();
+  return (
+    <View style={{ alignItems: 'center', gap: S[2], marginBottom: S[5] }}>
+      <Text style={{ color: done ? C.green : C.muted, fontSize: 15, fontWeight: '600', fontFamily: FONT.body }}>
+        Step {n} · {name}
+      </Text>
+      <Text accessibilityRole="header" style={{ color: C.text, fontSize: 24, fontWeight: '600', letterSpacing: -0.4, textAlign: 'center', fontFamily: FONT.display }}>
+        {title}
+      </Text>
+    </View>
+  );
+}
+
 function PressableLink({ label, onPress }) {
   const { C } = useApp();
   return (
-    <Text onPress={onPress} accessibilityRole="link" style={{ color: C.accent, fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>
+    <Text onPress={onPress} accessibilityRole="link" style={{ color: C.accent, fontSize: 16, fontFamily: FONT.body }}>
       {label} →
     </Text>
   );
 }
-
-const stepLabel = (C) => ({ color: C.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 6 });

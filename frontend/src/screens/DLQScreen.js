@@ -4,11 +4,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { FONT, MOTION, S, gridCols, staggerIn, CALM_COLUMN } from '../theme';
+import { FONT, MOTION, S, CALM_COLUMN } from '../theme';
 import { useApp } from '../state/AppContext';
 import { Button, Empty, SkeletonCard } from '../components/UI';
 import { PageHeader } from '../components/PageHeader';
-import { DLQStoreCard } from '../components/StoreCard';
+import { dlqStoreCardProps } from '../components/StoreCard';
+import { Panel } from '../components/Calm';
 import { filterDlq, pruneSelection, selectionState, toggleAll, toggleId } from '../utils/events.mjs';
 
 export function DLQScreen() {
@@ -22,7 +23,6 @@ export function DLQScreen() {
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState([]);
   const wide = width > 900;
-  const cols = gridCols(width);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -159,43 +159,42 @@ export function DLQScreen() {
         </View>
       ) : null}
       {!loaded ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
-          {[0, 1, 2].map((i) => (
-            <View key={i} style={{ width: `${100 / cols}%`, padding: 7 }}>
-              <SkeletonCard />
-            </View>
-          ))}
-        </View>
+        <SkeletonCard />
       ) : !items.length ? (
         <Empty icon="archive" title="DLQ empty" body="No dead-lettered jobs for this tenant." />
       ) : !shown.length ? (
         <Empty icon="search" title="No matching jobs" body="No dead-lettered jobs match your search." />
       ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 }}>
+        <Panel style={{ paddingVertical: S[2] }}>
           {shown.map((j, i) => {
             const on = selected.includes(j.id);
+            const { title, tagline, meta } = dlqStoreCardProps(j);
             return (
-              <View key={j.id} style={{ width: `${100 / cols}%`, padding: 7, ...staggerIn(i) }}>
-                <DLQStoreCard job={j} style={{ height: '100%' }}>
-                  <Pressable
-                    onPress={() => setSelected(toggleId(selected, j.id))}
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={`Select job ${j.id}`}
-                    accessibilityState={{ checked: on }}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: S[2] + 2 }}
-                  >
-                    <Feather name={on ? 'check-square' : 'square'} size={15} color={on ? C.accent : C.muted} />
-                    <Text style={{ color: C.muted, fontSize: 12, fontFamily: FONT.body }}>{on ? 'Selected' : 'Select'}</Text>
-                  </Pressable>
-                  <View style={{ flexDirection: 'row', gap: S[2] + 2 }}>
+              <View key={j.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S[3], borderTopWidth: i ? 1 : 0, borderTopColor: C.line, paddingVertical: S[4] }}>
+                <Pressable
+                  onPress={() => setSelected(toggleId(selected, j.id))}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={`Select job ${j.id}`}
+                  accessibilityState={{ checked: on }}
+                  aria-checked={on}
+                  hitSlop={8}
+                  style={{ paddingTop: 3 }}
+                >
+                  <Feather name={on ? 'check-square' : 'square'} size={16} color={on ? C.accent : C.muted} />
+                </Pressable>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }}>{title}</Text>
+                  <Text style={{ color: C.red, fontSize: 14, lineHeight: 20, marginTop: 2, fontFamily: FONT.body }} numberOfLines={3}>{tagline}</Text>
+                  <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 2, fontFamily: FONT.body }}>{meta}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S[2] + 2, marginTop: S[3] }}>
                     <Button title="Replay" icon="refresh-cw" compact disabled={busyId === j.id || bulkBusy} onPress={() => replay(j.id)} />
                     <Button title="Resolve" icon="check" kind="danger" compact disabled={busyId === j.id || bulkBusy} onPress={() => resolve(j.id)} />
                   </View>
-                </DLQStoreCard>
+                </View>
               </View>
             );
           })}
-        </View>
+        </Panel>
       )}
     </ScrollView>
   );

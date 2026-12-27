@@ -208,9 +208,9 @@ button, input, select, textarea {
   letter-spacing: -0.02em; line-height: 1;
 }
 .login-zyvor-link {
-  color: var(--tone-orange, #ff5a15); font-weight: 600; text-decoration: none;
+  color: var(--zf-link, #0066cc); font-weight: 600; text-decoration: none;
 }
-.login-zyvor-link:hover { color: #ff7340; text-decoration: underline; }
+.login-zyvor-link:hover { text-decoration: underline; }
 .login-wordmark {
   margin: 0; font-size: clamp(0.8125rem, 1.4vw, 0.9375rem); font-weight: 600;
   letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.2;
@@ -347,6 +347,21 @@ button, input, select, textarea {
 }
 .login-apple-identity:hover { background: #f5f5f7; }
 .login-apple-identity-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+[data-theme="dark"] .login-page { color: #f5f5f7; background: #000; }
+[data-theme="dark"] .login-chapter-hero { background: #000; }
+[data-theme="dark"] .login-chapter-sign-in { background: #000; }
+[data-theme="dark"] :is(.login-hero-title, .login-form-heading, .login-apple-host, .login-pill) { color: #f5f5f7; }
+[data-theme="dark"] :is(.login-tagline, .login-brand-product, .login-field-label, .login-hint, .login-remember, .login-chapter-note) { color: #98989d; }
+[data-theme="dark"] .login-card { background: #1c1c1e; border-color: rgba(255,255,255,0.08); }
+[data-theme="dark"] .login-input { background: #2c2c2e; border-color: #38383a; color: #f5f5f7; }
+[data-theme="dark"] .login-input:focus { border-color: var(--accent, #2997ff); }
+[data-theme="dark"] a.login-cta-secondary { background: transparent; border-color: #2997ff; color: #2997ff; }
+[data-theme="dark"] :is(.login-secondary-btn, .login-apple-identity) { background: #2c2c2e; border-color: #38383a; color: #f5f5f7; }
+[data-theme="dark"] .login-apple-identity:hover { background: #3a3a3c; }
+[data-theme="dark"] .login-advanced { border-top-color: #38383a; }
+[data-theme="dark"] .login-eye-toggle:hover { color: #f5f5f7; }
+[data-theme="dark"] :is(.login-error-title, .login-error-msg) { color: #ff6961; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
