@@ -82,7 +82,7 @@ export function ActionsScreen() {
       <ReviewQueue />
       {items.length ? (
         <Text style={{ color: C.muted, fontSize: 15, textAlign: 'center', marginBottom: S[4], fontFamily: FONT.body }}>
-          {[`${items.length} actions`, ...Object.entries(counts).map(([state, n]) => `${n} ${state.replaceAll('_', ' ')}`)].join(' · ')}
+          {[`${items.length} ${items.length === 1 ? 'action' : 'actions'}`, ...Object.entries(counts).map(([state, n]) => `${n} ${state.replaceAll('_', ' ')}`)].join(' · ')}
         </Text>
       ) : null}
       {!loaded ? (
