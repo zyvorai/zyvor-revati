@@ -51,7 +51,7 @@ export function SimulatorScreen() {
               first={i === 0}
               title={s.label || s.id}
               sub={[s.enabled ? null : 'Off', s.description || s.type].filter(Boolean).join(' · ')}
-              right={<Button title="Run scenario" icon="play" compact disabled={loading || !s.enabled} onPress={() => simulate(s.id)} />}
+              right={<Button title={width < 560 ? 'Run' : 'Run scenario'} icon="play" compact disabled={loading || !s.enabled} onPress={() => simulate(s.id)} />}
             >
               <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19, fontFamily: FONT.mono }}>
                 {[s.type, s.severity, s.tag].filter(Boolean).join(' · ')}

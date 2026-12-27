@@ -31,7 +31,7 @@ export function Section({ title, sub, right, first = false, forceOpen = false, c
         >
           <Feather name={shown ? 'chevron-down' : 'chevron-right'} size={16} color={C.muted} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }}>{title}</Text>
+            <Text numberOfLines={2} style={{ color: C.text, fontSize: 17, fontFamily: FONT.body }}>{title}</Text>
             {sub ? <Text numberOfLines={shown ? undefined : 1} style={{ color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 2 }}>{sub}</Text> : null}
           </View>
         </Pressable>
