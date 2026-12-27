@@ -79,7 +79,8 @@ export function Shell({ children }) {
             onSearchClick={() => setPaletteOpen(true)}
             session={session}
             logout={logout}
-            health={healthStatus(ready, live)}
+            // A super-admin belongs to no tenant, so there is no live stream to report on.
+            health={isSuperAdmin ? null : healthStatus(ready, live)}
             active={active}
             onNavigate={go}
             badges={badges}
