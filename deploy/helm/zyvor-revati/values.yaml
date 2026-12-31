@@ -41,7 +41,8 @@ podDisruptionBudget:
 
 env:
   REVATI_STORAGE: postgres
-  REVATI_DEMO: "true"
+  # Demo sign-in is opt-in; with "true", set REVATI_DEMO_PASSWORD in existingSecret.
+  REVATI_DEMO: "false"
   REVATI_ADDR: ":8080"
   # Multi-queue async workers (see docs/ARCHITECTURE.md)
   REVATI_NOTIFY_WORKERS: "4"

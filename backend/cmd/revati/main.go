@@ -42,6 +42,22 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(logger)
 	cfg := config.Load()
+	stateDir, dirErr := config.StateDir()
+	generated, err := config.ResolveSecrets(&cfg, stateDir)
+	if err := errors.Join(dirErr, err); err != nil {
+		logger.Warn("generated secrets cannot be kept and will change on restart; set REVATI_JWT_SECRET and, in demo mode, REVATI_DEMO_PASSWORD", "error", err)
+	}
+	for _, g := range generated {
+		switch {
+		case g.Name == "REVATI_DEMO_PASSWORD" && g.New:
+			logger.Warn("generated a demo password", "user", cfg.DemoUser, "password", g.Value, "file", g.File)
+		default:
+			logger.Info("using a generated secret", "name", g.Name, "file", g.File)
+		}
+	}
+	if !cfg.Demo && cfg.SuperAdminUser == "" && cfg.OIDCIssuer == "" {
+		logger.Warn("no sign-in method is configured in the environment: set REVATI_OIDC_ISSUER, REVATI_SUPERADMIN_USER and REVATI_SUPERADMIN_PASSWORD, or REVATI_DEMO=true for a demo login")
+	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	st, closeStore, err := storefactory.Open(ctx, cfg)

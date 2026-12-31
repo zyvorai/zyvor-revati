@@ -4,9 +4,9 @@ metadata:
   name: revati-config
   namespace: zyvor-revati
 data:
-  REVATI_DEMO: "true"
-  REVATI_DEMO_USER: "demo"
-  REVATI_DEMO_PASSWORD: "demo"
+  # Demo sign-in is off. To try it, set this to "true" and add REVATI_DEMO_PASSWORD
+  # to Secret revati-secrets.
+  REVATI_DEMO: "false"
   REVATI_STORAGE: "postgres"
   REVATI_ADDR: ":8080"
   REVATI_TENANT: "fasal-edge"

@@ -22,8 +22,7 @@ type RevatiEvent struct {
 }
 
 // revatiClient calls Revati's real, event-lifecycle-shaped API. POST /v1/events requires
-// auth (backend/internal/httpapi/server.go:110-126): a Bearer token verified via OIDC,
-// or in demo mode the literal "?token=demo-token" query param.
+// auth: a Bearer token, either an API key or a signed session token.
 type revatiClient struct {
 	baseURL string
 	token   string
@@ -36,15 +35,12 @@ func (c *revatiClient) AcceptEvent(ctx context.Context, e RevatiEvent) error {
 		return err
 	}
 	url := c.baseURL + "/v1/events"
-	if c.token == "demo-token" {
-		url += "?token=demo-token"
-	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if c.token != "" && c.token != "demo-token" {
+	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
 	resp, err := c.http.Do(req)

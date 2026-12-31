@@ -53,7 +53,7 @@ With the quickstart running, `./examples/use-cases/run-all.sh` runs them all.
 
 ## Quickstart
 
-You need Git, Go 1.27, Node.js and `curl`. This starts a throwaway instance: demo sign-in is on and everything is held in memory.
+You need Git, Go 1.27, Node.js and `curl`. This starts a throwaway instance: demo sign-in is switched on and everything is held in memory.
 
 ```bash
 git clone https://github.com/zyvorai/zyvor-revati
@@ -65,13 +65,13 @@ cd zyvor-revati
 
 # Start Revati. The tenant name is required.
 cd backend
-REVATI_TENANT=demo go run ./cmd/revati
+REVATI_DEMO=true REVATI_DEMO_PASSWORD=try-me-locally REVATI_TENANT=demo go run ./cmd/revati
 ```
 
-Open <http://localhost:8080> and sign in with `demo` / `demo`. To drive it from a second terminal, send a critical event that asks for an action:
+Open <http://localhost:8080> and sign in with `demo` and the password you set (without `REVATI_DEMO_PASSWORD`, one is generated and printed in the log). To drive it from a second terminal, send a critical event that asks for an action:
 
 ```bash
-TOKEN=$(curl -s localhost:8080/v1/auth/login -d '{"username":"demo","password":"demo"}' \
+TOKEN=$(curl -s localhost:8080/v1/auth/login -d '{"username":"demo","password":"try-me-locally"}' \
   | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
 
 curl -s localhost:8080/v1/events -H "Authorization: Bearer $TOKEN" -d '{

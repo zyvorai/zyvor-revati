@@ -14,7 +14,7 @@ const REMEMBER_FLAG_KEY = 'revati-login-remember-me';
 export function LoginScreen() {
   const { C, login, loading, error, apiURL, applyBase } = useApp();
   const [username, setUsername] = useState('demo');
-  const [password, setPassword] = useState('demo');
+  const [password, setPassword] = useState('');
   const [tenant, setTenant] = useState('');
   const [url, setUrl] = useState(apiURL);
   const [rememberMe, setRememberMe] = useState(false);

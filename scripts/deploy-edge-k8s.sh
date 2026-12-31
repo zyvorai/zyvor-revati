@@ -66,6 +66,8 @@ info "Render hostPath overlay and apply to k3s"
   REVATI_OIDC_REDIRECT_URI="${REVATI_OIDC_REDIRECT_URI:-}" REVATI_OIDC_ROLE_CLAIM="${REVATI_OIDC_ROLE_CLAIM:-}" \
   REVATI_OIDC_ADMIN_GROUPS="${REVATI_OIDC_ADMIN_GROUPS:-}" REVATI_OIDC_OPERATOR_GROUPS="${REVATI_OIDC_OPERATOR_GROUPS:-}" \
   REVATI_JWT_SECRET="${REVATI_JWT_SECRET:-}" \
+  REVATI_DEMO="${REVATI_DEMO:-false}" \
+  REVATI_DEMO_PASSWORD_B64="$(printf '%s' "${REVATI_DEMO_PASSWORD:-}" | base64 | tr -d '\n')" \
   bash <<'REMOTE'
 set -euo pipefail
 KUBECTL="sudo k3s kubectl"
@@ -90,6 +92,17 @@ $KUBECTL apply -f k8s/configmap.yaml
 # Use the caller's signing key, or a random one. Never a value published in this repository.
 JWT="${REVATI_JWT_SECRET:-$(openssl rand -hex 32)}"
 JWT="$JWT" awk '{i=index($0,"__REVATI_JWT_SECRET__"); if(i) $0=substr($0,1,i-1) ENVIRON["JWT"] substr($0,i+20); print}' k8s/secret.yaml | $KUBECTL apply -f -
+# Demo sign-in is opt-in (REVATI_DEMO=true). Its password is the caller's, or is generated once and kept.
+if [[ "${REVATI_DEMO}" == "true" ]]; then
+  if [[ -n "${REVATI_DEMO_PASSWORD_B64}" ]]; then
+    (umask 077; printf '%s' "${REVATI_DEMO_PASSWORD_B64}" | base64 -d > .run/demo-password)
+  elif [[ ! -s .run/demo-password ]]; then
+    (umask 077; openssl rand -hex 12 > .run/demo-password)
+  fi
+  $KUBECTL -n zyvor-revati patch secret revati-secrets --type merge \
+    -p "{\"data\":{\"REVATI_DEMO_PASSWORD\":\"$(tr -d '\n' < .run/demo-password | base64 | tr -d '\n')\"}}"
+  $KUBECTL -n zyvor-revati patch configmap revati-config --type merge -p '{"data":{"REVATI_DEMO":"true"}}'
+fi
 # Ports come from config/ports.yaml (overridable via REVATI_PORT / ACTION_GATEWAY_PORT env)
 $KUBECTL -n zyvor-revati patch configmap revati-config --type merge -p "$(cat <<EOF
 {"data":{"REVATI_ADDR":":${REVATI_PORT}","REVATI_ACTION_TARGETS":"farm-controller=http://action-gateway.zyvor-revati.svc:${ACTION_GATEWAY_PORT}/v1/actions"}}
@@ -252,13 +265,21 @@ done
 curl -sf "${BASE}/healthz"; echo
 curl -sf "${BASE}/readyz"; echo
 export BASE
-"${PROJECT_DIR}/scripts/smoke.sh"
-"${PROJECT_DIR}/scripts/reliability-matrix.sh"
-"${PROJECT_DIR}/scripts/ux-api-matrix.sh"
+if [[ "${REVATI_DEMO:-false}" == "true" ]]; then
+  REVATI_DEMO_PASSWORD="$("${SSH[@]}" "${REMOTE}" "cat '${REMOTE_DIR}/.run/demo-password'")"
+  export REVATI_DEMO_PASSWORD
+  "${PROJECT_DIR}/scripts/smoke.sh"
+  "${PROJECT_DIR}/scripts/reliability-matrix.sh"
+  "${PROJECT_DIR}/scripts/ux-api-matrix.sh"
+  ok "Full stack E2E PASS"
+  login="demo / password: ssh ${REMOTE} cat ${REMOTE_DIR}/.run/demo-password"
+else
+  info "Demo sign-in is off, so the sign-in tests were skipped (REVATI_DEMO=true runs them)"
+  login="configure OIDC or a superadmin account, or redeploy with REVATI_DEMO=true"
+fi
 
-ok "Full stack E2E PASS"
 echo ""
 echo "  API:   ${BASE}"
-echo "  Login: demo / demo"
+echo "  Login: ${login}"
 echo "  NS:    zyvor-revati (postgres + action-gateway + revati)"
 echo ""

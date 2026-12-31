@@ -8,7 +8,7 @@ real API.
 
 ```bash
 cd examples/fasal-pubsub-gateway
-REVATI_BASE_URL=http://127.0.0.1:8080 REVATI_AUTH_TOKEN=demo-token go run .
+REVATI_BASE_URL=http://127.0.0.1:8080 REVATI_AUTH_TOKEN=<api key> go run .
 
 export REVATI_ACTION_TARGETS=farm-controller=http://127.0.0.1:7080/v1/actions
 ```
@@ -30,7 +30,7 @@ as `data`.
 | Var | Default | Notes |
 |-----|---------|-------|
 | `REVATI_BASE_URL` | `http://127.0.0.1:8080` | Revati's REST API |
-| `REVATI_AUTH_TOKEN` | `demo-token` | Sent as `?token=demo-token` (Revati demo mode) or `Authorization: Bearer` otherwise |
+| `REVATI_AUTH_TOKEN` | unset | Revati API key or session token, sent as `Authorization: Bearer` |
 | `FASAL_GCP_PROJECT` | `fasal-onprem` | Project segment in Pub/Sub resource names |
 | `FASAL_ACTIONS_TOPIC` / `FASAL_ACTIONS_SUBSCRIPTION` | `farm-actions` / `farm-actions-sub` | Outbound action queue |
 | `GATEWAY_GRPC_ADDR` | `:7051` | Pub/Sub gRPC surface |

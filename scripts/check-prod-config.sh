@@ -36,7 +36,7 @@ fi
 
 echo "Checking production Revati config (profile=$PROFILE)…"
 
-demo="${REVATI_DEMO:-true}"
+demo="${REVATI_DEMO:-false}"
 demo_lc=$(printf '%s' "$demo" | tr '[:upper:]' '[:lower:]')
 if [[ "$demo_lc" == "true" || "$demo" == "1" ]]; then
   die "REVATI_DEMO must be false for production"

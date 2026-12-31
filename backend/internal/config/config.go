@@ -122,9 +122,9 @@ func Load() Config {
 		// bootstrap exactly one tenant the old single-tenant way.
 		Addr: env("REVATI_ADDR", ":8080"), Tenant: env("REVATI_TENANT", ""),
 		Storage: env("REVATI_STORAGE", "memory"), DatabaseURL: env("DATABASE_URL", "postgres://revati:revati@localhost:5432/revati?sslmode=disable"),
-		Demo: envBool("REVATI_DEMO", true), DemoUser: env("REVATI_DEMO_USER", "demo"), DemoPassword: env("REVATI_DEMO_PASSWORD", "demo"),
+		Demo: envBool("REVATI_DEMO", false), DemoUser: env("REVATI_DEMO_USER", "demo"), DemoPassword: os.Getenv("REVATI_DEMO_PASSWORD"),
 		SuperAdminUser: os.Getenv("REVATI_SUPERADMIN_USER"), SuperAdminPassword: os.Getenv("REVATI_SUPERADMIN_PASSWORD"),
-		JWTSecret: env("REVATI_JWT_SECRET", "change-me-in-production"), PublicBaseURL: env("REVATI_PUBLIC_BASE_URL", "http://localhost:8080"), SMSAuthToken: os.Getenv("REVATI_SMS_AUTH_TOKEN"),
+		JWTSecret: os.Getenv("REVATI_JWT_SECRET"), PublicBaseURL: env("REVATI_PUBLIC_BASE_URL", "http://localhost:8080"), SMSAuthToken: os.Getenv("REVATI_SMS_AUTH_TOKEN"),
 		WorkerInterval: envDuration("REVATI_WORKER_INTERVAL", 750*time.Millisecond),
 		GCPProjectID:   os.Getenv("GCP_PROJECT_ID"), PubSubTopic: env("GCP_PUBSUB_TOPIC", "zyvor-revati-events"), FirebaseProjectID: os.Getenv("FIREBASE_PROJECT_ID"),
 		SMTPAddr: os.Getenv("SMTP_ADDR"), SMTPFrom: os.Getenv("SMTP_FROM"), SMTPUser: os.Getenv("SMTP_USER"), SMTPPassword: os.Getenv("SMTP_PASSWORD"),

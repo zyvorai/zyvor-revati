@@ -243,9 +243,8 @@ func (s *Server) tenantUsable(ctx context.Context, tid string) bool {
 	return err == nil && t.Status != "purged"
 }
 
-// tokenRevoked reports whether c's JTI is blocklisted. A blank JTI (the
-// demo-token bypass's synthetic Claims, never issued via Auth.Issue) is
-// never revocable — there's no token to look up.
+// tokenRevoked reports whether c's JTI is blocklisted. A blank JTI is never
+// revocable — there's no token to look up.
 func (s *Server) tokenRevoked(ctx context.Context, c auth.Claims) bool {
 	if c.JTI == "" {
 		return false
@@ -279,15 +278,6 @@ func (s *Server) authn(next http.Handler) http.Handler {
 				next.ServeHTTP(w, r.WithContext(auth.WithClaims(r.Context(), c)))
 				return
 			}
-		}
-		if s.Cfg.Demo && r.URL.Query().Get("token") == "demo-token" {
-			if !s.tenantUsable(r.Context(), s.Cfg.Tenant) {
-				jsonOut(w, 401, map[string]any{"error": "unauthorized"})
-				return
-			}
-			c := auth.Claims{Sub: s.Cfg.DemoUser, Tenant: s.Cfg.Tenant, Role: auth.RoleAdmin, Exp: time.Now().Add(time.Hour).Unix()}
-			next.ServeHTTP(w, r.WithContext(auth.WithClaims(r.Context(), c)))
-			return
 		}
 		jsonOut(w, 401, map[string]any{"error": "unauthorized"})
 	})
@@ -440,7 +430,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	// Superadmin: a platform-level account, checked first and not scoped to
 	// any one tenant. Only usable when REVATI_SUPERADMIN_USER is configured.
-	if s.Cfg.SuperAdminUser != "" && in.Username == s.Cfg.SuperAdminUser && in.Password == s.Cfg.SuperAdminPassword {
+	if s.Cfg.SuperAdminUser != "" && s.Cfg.SuperAdminPassword != "" && in.Username == s.Cfg.SuperAdminUser && in.Password == s.Cfg.SuperAdminPassword {
 		tok, _ := s.Auth.Issue(in.Username, "", auth.RoleSuperAdmin, 12*time.Hour)
 		jsonOut(w, 200, map[string]any{"token": tok, "user": map[string]any{"name": "Super Admin", "username": in.Username, "role": auth.RoleSuperAdmin, "tenant": ""}})
 		return
@@ -465,7 +455,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			demoEnabled, demoUser, demoPassword = eff.Demo, eff.DemoUser, eff.DemoPassword
 		}
 	}
-	if !demoEnabled || in.Username != demoUser || in.Password != demoPassword {
+	if !demoEnabled || demoPassword == "" || in.Username != demoUser || in.Password != demoPassword {
 		jsonOut(w, 401, map[string]any{"error": "invalid credentials"})
 		return
 	}
@@ -480,7 +470,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	c := claims(r)
 	if c.JTI == "" {
-		// Demo-token bypass session: nothing to revoke.
+		// No token ID: nothing to revoke.
 		jsonOut(w, 200, map[string]any{"ok": true})
 		return
 	}

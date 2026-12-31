@@ -1,3 +1,5 @@
+# The database and gateway credentials in this file are public, so ports are published on loopback
+# only. Change them before setting REVATI_BIND to expose them.
 services:
   postgres:
     image: postgres:16-alpine
@@ -6,7 +8,7 @@ services:
       POSTGRES_PASSWORD: revati
       POSTGRES_DB: revati
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${REVATI_BIND:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
@@ -39,10 +41,12 @@ services:
       args:
         BUILD_TAGS: ""
     environment:
-      REVATI_DEMO: "true"
-      REVATI_DEMO_USER: demo
-      REVATI_DEMO_PASSWORD: demo
-      REVATI_JWT_SECRET: local-demo-only
+      # Demo sign-in is opt-in: REVATI_DEMO=true docker compose up. Unset secrets
+      # are generated; the demo password is printed by `docker compose logs`.
+      REVATI_DEMO: "${REVATI_DEMO:-false}"
+      REVATI_DEMO_USER: "${REVATI_DEMO_USER:-demo}"
+      REVATI_DEMO_PASSWORD: "${REVATI_DEMO_PASSWORD:-}"
+      REVATI_JWT_SECRET: "${REVATI_JWT_SECRET:-}"
       REVATI_STORAGE: memory
       REVATI_ADDR: ":${REVATI_PORT:-8443}"
       REVATI_ACTION_TARGETS: farm-controller=mock://farm-controller
@@ -52,7 +56,7 @@ services:
       REVATI_ACTION_WORKERS: "2"
       REVATI_OUTBOX_WORKERS: "1"
     ports:
-      - "${REVATI_PORT:-8443}:${REVATI_PORT:-8443}"
+      - "${REVATI_BIND:-127.0.0.1}:${REVATI_PORT:-8443}:${REVATI_PORT:-8443}"
     restart: unless-stopped
 
   revati-postgres:
@@ -65,10 +69,12 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      REVATI_DEMO: "true"
-      REVATI_DEMO_USER: demo
-      REVATI_DEMO_PASSWORD: demo
-      REVATI_JWT_SECRET: local-demo-only
+      # Demo sign-in is opt-in: REVATI_DEMO=true docker compose up. Unset secrets
+      # are generated; the demo password is printed by `docker compose logs`.
+      REVATI_DEMO: "${REVATI_DEMO:-false}"
+      REVATI_DEMO_USER: "${REVATI_DEMO_USER:-demo}"
+      REVATI_DEMO_PASSWORD: "${REVATI_DEMO_PASSWORD:-}"
+      REVATI_JWT_SECRET: "${REVATI_JWT_SECRET:-}"
       REVATI_STORAGE: postgres
       DATABASE_URL: postgres://revati:revati@postgres:5432/revati?sslmode=disable
       REVATI_ADDR: ":${REVATI_PORT:-8443}"
@@ -79,7 +85,7 @@ services:
       REVATI_ACTION_WORKERS: "2"
       REVATI_OUTBOX_WORKERS: "1"
     ports:
-      - "${REVATI_POSTGRES_COMPOSE_PORT:-8081}:${REVATI_PORT:-8443}"
+      - "${REVATI_BIND:-127.0.0.1}:${REVATI_POSTGRES_COMPOSE_PORT:-8081}:${REVATI_PORT:-8443}"
     restart: unless-stopped
 
   # With gateway profile, point Revati at the gateway:
@@ -93,7 +99,7 @@ services:
       ACTION_GATEWAY_ADDR: ":${ACTION_GATEWAY_PORT:-8090}"
       ACTION_GATEWAY_STORE: /tmp/zyvor-action-gateway.json
     ports:
-      - "${ACTION_GATEWAY_PORT:-8090}:${ACTION_GATEWAY_PORT:-8090}"
+      - "${REVATI_BIND:-127.0.0.1}:${ACTION_GATEWAY_PORT:-8090}:${ACTION_GATEWAY_PORT:-8090}"
     restart: unless-stopped
 
   # With fasal-pubsub profile, point Revati at the gateway. The gateway's
@@ -110,13 +116,13 @@ services:
       - revati
     environment:
       REVATI_BASE_URL: "http://revati:${REVATI_PORT:-8443}"
-      REVATI_AUTH_TOKEN: demo-token
+      REVATI_AUTH_TOKEN: "${REVATI_AUTH_TOKEN:-}"
       GATEWAY_AUTH_TOKEN: local-demo-only
       GATEWAY_GRPC_ADDR: ":${FASAL_PUBSUB_GRPC_PORT:-7051}"
       GATEWAY_HTTP_ADDR: ":${FASAL_PUBSUB_HTTP_PORT:-7080}"
     ports:
-      - "${FASAL_PUBSUB_GRPC_PORT:-7051}:${FASAL_PUBSUB_GRPC_PORT:-7051}"
-      - "${FASAL_PUBSUB_HTTP_PORT:-7080}:${FASAL_PUBSUB_HTTP_PORT:-7080}"
+      - "${REVATI_BIND:-127.0.0.1}:${FASAL_PUBSUB_GRPC_PORT:-7051}:${FASAL_PUBSUB_GRPC_PORT:-7051}"
+      - "${REVATI_BIND:-127.0.0.1}:${FASAL_PUBSUB_HTTP_PORT:-7080}:${FASAL_PUBSUB_HTTP_PORT:-7080}"
     restart: unless-stopped
 
 volumes:
