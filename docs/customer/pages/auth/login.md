@@ -18,7 +18,7 @@ Sign in to the embedded operator console — Terminal.app-style auth window with
 ## Operate from the console (UX)
 
 1. Open `https://<host>:<port>/` (commonly `:8443` or `:18080` with TLS). Accept self-signed cert once if needed.
-2. In the Terminal login window, enter username and password (default demo credentials `demo` / `demo`), then **./sign-in**.
+2. In the Terminal login window, enter username and password (demo mode: user `demo` with `REVATI_DEMO_PASSWORD` or the generated password), then **./sign-in**.
 3. When OIDC is configured, use **Sign in with SSO** (or paste an ID token under **Advanced**).
 4. Optional **Advanced**: API base URL, tenant, or manual OIDC token exchange.
 5. **Remember username** stores only the username locally — never the password.

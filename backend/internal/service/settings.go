@@ -106,7 +106,7 @@ func (c *SettingsController) envAsSettings(tenant string) domain.TenantSettings 
 
 // coalesce: stored document is source of truth; empty strings fall back to env for unset secrets/paths.
 func coalesce(env, stored domain.TenantSettings) domain.TenantSettings {
-	out := stored
+	out := withoutPublishedSecrets(stored)
 	out.TenantID = cTenant(stored.TenantID, env.TenantID)
 	if out.ActionTargets == nil {
 		out.ActionTargets = env.ActionTargets
@@ -160,6 +160,18 @@ func coalesce(env, stored domain.TenantSettings) domain.TenantSettings {
 	out.ForgeBaseURL = pick(out.ForgeBaseURL, env.ForgeBaseURL)
 	out.ForgeAPIKey = pick(out.ForgeAPIKey, env.ForgeAPIKey)
 	return out
+}
+
+// withoutPublishedSecrets blanks values that earlier defaults copied into
+// stored settings, so the environment's value (or none) applies instead.
+func withoutPublishedSecrets(st domain.TenantSettings) domain.TenantSettings {
+	if st.DemoPassword == "demo" {
+		st.DemoPassword = ""
+	}
+	if config.PublishedJWTSecret(st.JWTSecret) {
+		st.JWTSecret = ""
+	}
+	return st
 }
 
 func pick(a, b string) string {
@@ -417,6 +429,7 @@ func (c *SettingsController) Put(ctx context.Context, tenant string, in domain.T
 	if errors.Is(err, store.ErrNotFound) {
 		prev = domain.TenantSettings{TenantID: tenant}
 	}
+	in, prev = withoutPublishedSecrets(in), withoutPublishedSecrets(prev)
 	in.SMTPPassword = preserveSecret(in.SMTPPassword, prev.SMTPPassword, base.SMTPPassword)
 	in.ForgeAPIKey = preserveSecret(in.ForgeAPIKey, prev.ForgeAPIKey, base.ForgeAPIKey)
 	in.JWTSecret = preserveSecret(in.JWTSecret, prev.JWTSecret, base.JWTSecret)

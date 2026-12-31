@@ -55,7 +55,10 @@ func env(k, d string) string {
 func main() {
 	project := env("FASAL_GCP_PROJECT", "fasal-onprem")
 	revatiBase := env("REVATI_BASE_URL", "http://127.0.0.1:8080")
-	revatiToken := env("REVATI_AUTH_TOKEN", "demo-token")
+	revatiToken := env("REVATI_AUTH_TOKEN", "")
+	if revatiToken == "" {
+		log.Print("REVATI_AUTH_TOKEN not set — Revati will reject published events; create an API key in Revati and set it")
+	}
 	grpcAddr := env("GATEWAY_GRPC_ADDR", ":7051")
 	httpAddr := env("GATEWAY_HTTP_ADDR", ":7080")
 	actionsTopic := env("FASAL_ACTIONS_TOPIC", "farm-actions")

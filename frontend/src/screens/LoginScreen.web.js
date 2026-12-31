@@ -30,7 +30,7 @@ export function LoginScreen() {
   const ink = mode === 'dark' ? '#f5f5f7' : '#1d1d1f';
   const [step, setStep] = useState('identify'); // 'identify' | 'password'
   const [username, setUsername] = useState('demo');
-  const [password, setPassword] = useState('demo');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [tenant, setTenant] = useState('');
   const [url, setUrl] = useState(apiURL);
@@ -149,7 +149,7 @@ export function LoginScreen() {
     );
 
   const panelHint =
-    step === 'identify' ? 'Use demo / demo for local deployments, or SSO when configured.' : null;
+    step === 'identify' ? 'Use your account, or SSO when configured.' : null;
 
   return (
     <PremiumLoginShell

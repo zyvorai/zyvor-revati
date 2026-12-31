@@ -1,5 +1,5 @@
-# Demo credentials in this file are public, so ports are published on loopback only. Change the credentials
-# before setting REVATI_BIND to expose them.
+# The database and gateway credentials in this file are public, so ports are published on loopback
+# only. Change them before setting REVATI_BIND to expose them.
 services:
   postgres:
     image: postgres:16-alpine
@@ -41,10 +41,12 @@ services:
       args:
         BUILD_TAGS: ""
     environment:
-      REVATI_DEMO: "true"
-      REVATI_DEMO_USER: demo
-      REVATI_DEMO_PASSWORD: demo
-      REVATI_JWT_SECRET: local-demo-only
+      # Demo sign-in is opt-in: REVATI_DEMO=true docker compose up. Unset secrets
+      # are generated; the demo password is printed by `docker compose logs`.
+      REVATI_DEMO: "${REVATI_DEMO:-false}"
+      REVATI_DEMO_USER: "${REVATI_DEMO_USER:-demo}"
+      REVATI_DEMO_PASSWORD: "${REVATI_DEMO_PASSWORD:-}"
+      REVATI_JWT_SECRET: "${REVATI_JWT_SECRET:-}"
       REVATI_STORAGE: memory
       REVATI_ADDR: ":${REVATI_PORT:-8443}"
       REVATI_ACTION_TARGETS: farm-controller=mock://farm-controller
@@ -67,10 +69,12 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      REVATI_DEMO: "true"
-      REVATI_DEMO_USER: demo
-      REVATI_DEMO_PASSWORD: demo
-      REVATI_JWT_SECRET: local-demo-only
+      # Demo sign-in is opt-in: REVATI_DEMO=true docker compose up. Unset secrets
+      # are generated; the demo password is printed by `docker compose logs`.
+      REVATI_DEMO: "${REVATI_DEMO:-false}"
+      REVATI_DEMO_USER: "${REVATI_DEMO_USER:-demo}"
+      REVATI_DEMO_PASSWORD: "${REVATI_DEMO_PASSWORD:-}"
+      REVATI_JWT_SECRET: "${REVATI_JWT_SECRET:-}"
       REVATI_STORAGE: postgres
       DATABASE_URL: postgres://revati:revati@postgres:5432/revati?sslmode=disable
       REVATI_ADDR: ":${REVATI_PORT:-8443}"
@@ -112,7 +116,7 @@ services:
       - revati
     environment:
       REVATI_BASE_URL: "http://revati:${REVATI_PORT:-8443}"
-      REVATI_AUTH_TOKEN: demo-token
+      REVATI_AUTH_TOKEN: "${REVATI_AUTH_TOKEN:-}"
       GATEWAY_AUTH_TOKEN: local-demo-only
       GATEWAY_GRPC_ADDR: ":${FASAL_PUBSUB_GRPC_PORT:-7051}"
       GATEWAY_HTTP_ADDR: ":${FASAL_PUBSUB_HTTP_PORT:-7080}"

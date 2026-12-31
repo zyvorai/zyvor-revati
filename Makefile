@@ -48,7 +48,7 @@ smoke-postgres: postgres-up
 	@pkill -f '/zyvor-revati-enterprise/backend/revati' 2>/dev/null || true
 	DATABASE_URL='postgres://revati:revati@127.0.0.1:5432/revati?sslmode=disable' \
 		REVATI_STORAGE=postgres REVATI_DEMO=true REVATI_DEMO_USER=demo REVATI_DEMO_PASSWORD=demo \
-		REVATI_JWT_SECRET=local-demo-only REVATI_ACTION_TARGETS='farm-controller=mock://farm-controller' \
+		REVATI_ACTION_TARGETS='farm-controller=mock://farm-controller' \
 		./backend/revati & echo $$! > .revati-postgres.pid
 	@sleep 2
 	BASE=http://127.0.0.1:8080 ./scripts/smoke.sh
@@ -96,7 +96,7 @@ run:
 	@echo "On-prem/edge PoV"
 	@echo "  Terminal 1: make backend"
 	@echo "  Terminal 2: make frontend"
-	@echo "  Login: demo / demo"
+	@echo "  Login: demo / REVATI_DEMO_PASSWORD, or the generated one in the server log (needs REVATI_DEMO=true)"
 	@echo "  Edge:  make deploy-remote H=<host> U=<user>"
 
 zip:

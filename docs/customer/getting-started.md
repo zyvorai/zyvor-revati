@@ -15,7 +15,7 @@ Full stack (Revati → pubsub → edge → first Accept/Act): use the public **R
 
 1. Browse to `https://<host>:<port>/` (accept self-signed TLS once if needed).
 2. Confirm `/healthz` (or product health) responds.
-3. Sign in — **Demo sign in** → username `demo` → **Continue** → password `demo` → **Sign In** when demo mode is on, or **Continue with SSO** when OIDC is configured.
+3. Sign in — **Demo sign in** → username `demo` → **Continue** → your demo password → **Sign In** when demo mode is on, or **Continue with SSO** when OIDC is configured.
 
 ## 2. Orient yourself (UX)
 

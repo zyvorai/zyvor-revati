@@ -18,10 +18,10 @@ vars still override it per-invocation.
 ## 1. Local PoV (developer laptop)
 
 ```bash
-cd backend && REVATI_TENANT=fasal-edge go run ./cmd/revati
-# API http://localhost:8080  ·  demo / demo
-# REVATI_TENANT is required: unset, the tenant registry is empty and every
-# login (including demo / demo) fails with "invalid credentials".
+cd backend && REVATI_DEMO=true REVATI_TENANT=fasal-edge go run ./cmd/revati
+# API http://localhost:8080  ·  user demo, password printed in the log
+# (or set REVATI_DEMO_PASSWORD). REVATI_TENANT is required: unset, the tenant
+# registry is empty and every login fails with "invalid credentials".
 
 cd frontend && npm start   # or: npm run web
 ./scripts/smoke.sh
@@ -68,7 +68,7 @@ export DATABASE_URL='postgres://revati:revati@127.0.0.1:5432/revati?sslmode=disa
 # Apply backend/migrations/001–010, then restart bin/revati
 ```
 
-`deploy-remote.sh` signs in as `demo` with a password generated on the first deploy (`.run/demo-password` in the remote checkout). Local runs and Compose use `demo` / `demo` when `REVATI_DEMO=true`. For production / lab prod set `REVATI_DEMO=false` and configure OIDC (`scripts/lib/auth.sh` for automation).
+`deploy-remote.sh` signs in as `demo` with a password generated on the first deploy (`.run/demo-password` in the remote checkout). Demo sign-in is off unless `REVATI_DEMO=true`. It has no default password: set `REVATI_DEMO_PASSWORD`, or use the one printed when it is generated. An unset `REVATI_JWT_SECRET` is generated and kept in `REVATI_STATE_DIR`; set it explicitly for more than one replica. For production / lab prod set `REVATI_DEMO=false` and configure OIDC (`scripts/lib/auth.sh` for automation).
 
 **Zyvor reference lab (production posture):**
 

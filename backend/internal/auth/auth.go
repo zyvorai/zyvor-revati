@@ -51,6 +51,15 @@ func (m Manager) sign(s string) string {
 	h.Write([]byte(s))
 	return b64(h.Sum(nil))
 }
+
+// usable is false for an empty key and for the old published default: anyone
+// could forge a token signed with either.
+func (m Manager) usable() bool {
+	return len(m.Secret) > 0 && string(m.Secret) != "change-me-in-production"
+}
+
+var errNoSigningKey = errors.New("no usable token signing key")
+
 func newJTI() string {
 	b := make([]byte, 12)
 	if _, err := rand.Read(b); err != nil {
@@ -59,6 +68,9 @@ func newJTI() string {
 	return hex.EncodeToString(b)
 }
 func (m Manager) Issue(sub, tenant, role string, ttl time.Duration) (string, error) {
+	if !m.usable() {
+		return "", errNoSigningKey
+	}
 	header, _ := json.Marshal(map[string]string{"alg": "HS256", "typ": "JWT"})
 	payload, _ := json.Marshal(Claims{Sub: sub, Tenant: tenant, Role: role, Exp: time.Now().Add(ttl).Unix(), JTI: newJTI()})
 	unsigned := b64(header) + "." + b64(payload)
@@ -66,6 +78,9 @@ func (m Manager) Issue(sub, tenant, role string, ttl time.Duration) (string, err
 }
 func (m Manager) Verify(tok string) (Claims, error) {
 	var c Claims
+	if !m.usable() {
+		return c, errNoSigningKey
+	}
 	parts := strings.Split(tok, ".")
 	if len(parts) != 3 {
 		return c, errors.New("invalid token")

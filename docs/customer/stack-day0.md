@@ -27,7 +27,7 @@ Any peer may run on a **different host**. Use reachable host URLs everywhere. La
 ## 1. Configure Zyvor Revati
 
 1. Deploy Revati (binary, Compose, or Helm). Set listen (`REVATI_ADDR` / `REVATI_PORT`) and TLS cert/key.
-2. PoV: `REVATI_DEMO=true` and sign in (`demo` / `demo`). Production: OIDC.
+2. PoV: `REVATI_DEMO=true` and sign in as `demo` with `REVATI_DEMO_PASSWORD` or the generated password. Production: OIDC.
 3. Copy the **Bearer JWT** from login — pubsub and edge must use the same token (`REVATI_AUTH_TOKEN`).
 4. For farm Act, set action targets to the **pubsub host**:
 
