@@ -281,6 +281,7 @@ start_and_verify_remote() {
     REVATI_OIDC_REDIRECT_URI="${REVATI_OIDC_REDIRECT_URI:-}" REVATI_OIDC_ROLE_CLAIM="${REVATI_OIDC_ROLE_CLAIM:-}" \
     REVATI_OIDC_ADMIN_GROUPS="${REVATI_OIDC_ADMIN_GROUPS:-}" REVATI_OIDC_OPERATOR_GROUPS="${REVATI_OIDC_OPERATOR_GROUPS:-}" \
     PROD_MODE="$PROD_MODE" REVATI_DEMO="${REVATI_DEMO:-}" REVATI_JWT_SECRET="${REVATI_JWT_SECRET:-}" \
+    REVATI_DEMO_USER="${REVATI_DEMO_USER:-}" REVATI_DEMO_PASSWORD="${REVATI_DEMO_PASSWORD:-}" \
     REVATI_TENANT="${REVATI_TENANT:-}" \
     REVATI_SUPERADMIN_USER="${REVATI_SUPERADMIN_USER:-}" REVATI_SUPERADMIN_PASSWORD="${REVATI_SUPERADMIN_PASSWORD:-}" \
     REVATI_LOGIN_RATE_LIMIT="${REVATI_LOGIN_RATE_LIMIT:-}" REVATI_EVENT_RATE_LIMIT="${REVATI_EVENT_RATE_LIMIT:-}" \
@@ -294,6 +295,19 @@ start_and_verify_remote() {
 set -euo pipefail
 cd "${REMOTE_DIR}"
 mkdir -p .run
+
+# keep_secret VAR FILE: an exported value wins; otherwise reuse the stored one, generating it on the
+# first deploy. .run/ is excluded from rsync, so the files survive redeploys.
+keep_secret() {
+  local var="$1" file="$2"
+  if [[ -n "${!var:-}" ]]; then
+    (umask 077; printf '%s\n' "${!var}" > "$file")
+  elif [[ ! -s "$file" ]]; then
+    (umask 077; openssl rand -hex "$3" > "$file")
+  fi
+  export "$var=$(cat "$file")"
+}
+
 if [[ -f .run/revati.pid ]]; then
   old=$(cat .run/revati.pid 2>/dev/null || true)
   if [[ -n "${old}" ]]; then
@@ -315,8 +329,8 @@ if [[ "${PROD_MODE:-false}" == "true" ]]; then
   [[ -n "${REVATI_VERIFY_PROBE_URL:-}" ]] && export REVATI_VERIFY_PROBE_URL
 else
   export REVATI_DEMO=true
-  export REVATI_DEMO_USER=demo
-  export REVATI_DEMO_PASSWORD=demo
+  export REVATI_DEMO_USER="${REVATI_DEMO_USER:-demo}"
+  keep_secret REVATI_DEMO_PASSWORD .run/demo-password 12
   # Allow PoV/demo deploys to opt into postgres + real action targets via env.
   export REVATI_STORAGE="${REVATI_STORAGE:-memory}"
   if [[ "${REVATI_STORAGE}" == "postgres" ]]; then
@@ -332,8 +346,8 @@ else
   # PoV/demo deploys seed one tenant so demo login and smoke tests work out of the box.
   export REVATI_TENANT="${REVATI_TENANT:-fasal-demo}"
 fi
-# No published fallback: without REVATI_JWT_SECRET each deploy gets a random signing key.
-export REVATI_JWT_SECRET="${REVATI_JWT_SECRET:-$(openssl rand -hex 32)}"
+# No published fallback for the signing key; it is generated once and kept.
+keep_secret REVATI_JWT_SECRET .run/jwt-secret 32
 export REVATI_ADDR=":${REVATI_PORT}"
 # Prod: leave REVATI_TENANT as-set (may be empty for superadmin-only boot).
 if [[ "${PROD_MODE:-false}" == "true" ]]; then
@@ -445,8 +459,10 @@ print_summary() {
   echo "  📁  Remote     ${REMOTE_DIR}"
   echo "  🔗  ssh ${REMOTE}"
   echo "  🌐  curl ${curl_k}${scheme}://${TARGET_HOST}:${REVATI_PORT}/healthz"
-  echo "  🩺  ssh ${REMOTE} \"BASE=${scheme}://127.0.0.1:${REVATI_PORT} REVATI_TLS_INSECURE=1 ${REMOTE_DIR}/scripts/smoke.sh\""
-  echo "  🔐  Login: demo / demo"
+  echo "  🩺  ssh ${REMOTE} \"BASE=${scheme}://127.0.0.1:${REVATI_PORT} REVATI_TLS_INSECURE=1 REVATI_DEMO_PASSWORD=\\\$(cat ${REMOTE_DIR}/.run/demo-password) ${REMOTE_DIR}/scripts/smoke.sh\""
+  if [[ "$PROD_MODE" != "true" ]]; then
+    echo "  🔐  Login: ${REVATI_DEMO_USER:-demo} / password: ssh ${REMOTE} cat ${REMOTE_DIR}/.run/demo-password"
+  fi
   echo "  🔏  Self-signed cert — browsers/curl need -k or an imported CA"
   echo ""
 }

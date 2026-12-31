@@ -68,7 +68,7 @@ export DATABASE_URL='postgres://revati:revati@127.0.0.1:5432/revati?sslmode=disa
 # Apply backend/migrations/001–010, then restart bin/revati
 ```
 
-Login: `demo` / `demo` when `REVATI_DEMO=true`. For production / lab prod set `REVATI_DEMO=false` and configure OIDC (`scripts/lib/auth.sh` for automation).
+`deploy-remote.sh` signs in as `demo` with a password generated on the first deploy (`.run/demo-password` in the remote checkout). Local runs and Compose use `demo` / `demo` when `REVATI_DEMO=true`. For production / lab prod set `REVATI_DEMO=false` and configure OIDC (`scripts/lib/auth.sh` for automation).
 
 **Zyvor reference lab (production posture):**
 
