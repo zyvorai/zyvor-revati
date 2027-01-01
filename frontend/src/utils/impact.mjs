@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Pure formatting for the "Review impact" panel (the response of POST /v1/events/{id}/dry-run).

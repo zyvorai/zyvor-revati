@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Package oncall answers "who is on call at this moment?" for a schedule. It is pure: no I/O, no

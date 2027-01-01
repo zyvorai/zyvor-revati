@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 #
 # Live proof of on-call routing with the real revati binary: a page goes to whoever is on call when it

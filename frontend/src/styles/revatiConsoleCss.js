@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 /** Fabric / zyvor.dev console CSS — SF Pro stack, link-blue accent, brand orange #ff5a15. */

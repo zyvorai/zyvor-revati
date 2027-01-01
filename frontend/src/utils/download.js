@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Web-only: hand a string to the browser as a file download. Returns false

@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // revati-agent is the edge spool: it sits next to devices and PLCs, stores every event on local

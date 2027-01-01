@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # ─────────────────────────────────────────────────────────────
 # Provision the lab Keycloak realm/client/groups/users/mapper for
 # Revati's enterprise OIDC login via the Admin REST API (idempotent —

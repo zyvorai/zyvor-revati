@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Pure helpers for Settings → Webhooks. No React, no DOM; unit tested in tests/webhooks.test.mjs.

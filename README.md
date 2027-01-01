@@ -150,4 +150,4 @@ make site-test && make site      # website
 
 ## Licence
 
-[Zyvor Production Licence v2.0](LICENSE). Copyright 2026 Zyvor AI Labs Private Limited. Production use needs a paid order. Releases published earlier under Apache-2.0 keep that licence. Commercial support is described in [docs/SUBSCRIPTION-MODEL.md](docs/SUBSCRIPTION-MODEL.md).
+[Zyvor Production Licence v2.0](LICENSE). Copyright 2027 Zyvor AI Labs Private Limited. Production use needs a paid order. Releases published earlier under Apache-2.0 keep that licence. Commercial support is described in [docs/SUBSCRIPTION-MODEL.md](docs/SUBSCRIPTION-MODEL.md).

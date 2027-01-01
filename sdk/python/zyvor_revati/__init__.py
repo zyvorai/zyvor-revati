@@ -1,4 +1,4 @@
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 """Zyvor Revati client. Standard library only (Python 3.10+).
 

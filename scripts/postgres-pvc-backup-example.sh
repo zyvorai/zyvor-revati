@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Example Postgres PVC / volume backup drill for edge k3s (PoV → production hardening).
 # Does NOT claim HA. Run on the node that can reach the cluster.
