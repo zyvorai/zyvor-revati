@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 #
 # Live proof of reply-to-acknowledge with the real revati binary. Tokens and Twilio signatures are

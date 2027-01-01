@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Static-export the Expo operator console and drop it where the revati
 # binary embeds it (backend/internal/webui/dist, see webui.go). Run before

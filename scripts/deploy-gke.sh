@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Deprecated alias — use scripts/deploy-k8s.sh for on-prem Kubernetes.
 # GCP Artifact Registry push remains available as: $0 build-push (optional cloud only).

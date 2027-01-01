@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Loads config/ports.yaml into env vars. Source this from another script:
 #   source "$(dirname "$0")/lib/ports.sh"

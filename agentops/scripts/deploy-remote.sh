@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Deploy AgentOps POC to a remote host (Go build on remote; plain HTTP).
 # Usage: ./scripts/deploy-remote.sh HOST USER [PORT]

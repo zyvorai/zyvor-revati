@@ -1,4 +1,4 @@
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 """Live contract check against a running Revati; run by scripts/sdk-test.sh."""
 import json

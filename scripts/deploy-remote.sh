@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # ─────────────────────────────────────────────────────────────
 # Zyvor Revati Enterprise — Remote deploy (SSH + rsync)
 #

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 set -eu
 BASE="${BASE:-http://localhost:8080}"

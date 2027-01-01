@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs
+// Copyright 2027 Zyvor AI Labs
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -179,7 +179,7 @@ export function LoginScreen() {
       panelHint={panelHint}
       footer={
         <p className="login-hint" style={{ marginTop: 0, marginBottom: '1.25rem', textAlign: 'center' }}>
-          © 2026 Zyvor ·{' '}
+          © 2027 Zyvor ·{' '}
           <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" className="login-zyvor-link">
             zyvor.dev
           </a>

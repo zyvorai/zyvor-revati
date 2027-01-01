@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs
+# Copyright 2027 Zyvor AI Labs
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Chaos / reliability evidence E1–E7 against a live Revati (lab).
 # Usage: REVATI_TLS_INSECURE=1 BASE=https://<lab-host>:18080 ./scripts/chaos-evidence.sh

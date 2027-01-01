@@ -9,7 +9,7 @@ All **source files** in this repository carry Zyvor Production Licence v2.0 SPDX
 ## Required header
 
 ```text
-Copyright 2026 Zyvor AI Labs
+Copyright 2027 Zyvor AI Labs
 SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 ```
 
