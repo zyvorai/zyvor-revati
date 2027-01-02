@@ -14,7 +14,7 @@ patches:
         value: 1
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: zyvor-revati:1.0.0
+        value: zyvor-revati:1.0.1
       - op: replace
         path: /spec/template/spec/containers/0/imagePullPolicy
         value: IfNotPresent

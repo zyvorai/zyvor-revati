@@ -6,7 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "${ROOT}/scripts/lib/ports.sh"
-IMAGE="${IMAGE:-zyvor-revati:1.0.0}"
+IMAGE="${IMAGE:-zyvor-revati:1.0.1}"
 NAMESPACE="${NAMESPACE:-zyvor-revati}"
 
 usage() {
@@ -14,7 +14,7 @@ usage() {
 Usage: $0 <command>
 
 Commands:
-  build      Build postgres-tagged image as \$IMAGE (default zyvor-revati:1.0.0)
+  build      Build postgres-tagged image as \$IMAGE (default zyvor-revati:1.0.1)
   apply      kubectl apply -k k8s/ with image substitution
   validate   Parse k8s YAML + build image (or go build if no docker)
   smoke      Run smoke.sh against REVATI_BASE_URL
@@ -43,11 +43,11 @@ cmd_apply() {
   # Replace placeholder cloud image with on-prem IMAGE
   find "$tmp" -type f \( -name '*.yaml' -o -name '*.yml' \) -print0 | while IFS= read -r -d '' f; do
     sed -i.bak \
-      -e "s|REGION-docker.pkg.dev/PROJECT_ID/zyvor/revati:1.0.0|${IMAGE}|g" \
-      -e "s|zyvor-revati:1.0.0|${IMAGE}|g" \
+      -e "s|REGION-docker.pkg.dev/PROJECT_ID/zyvor/revati:1.0.1|${IMAGE}|g" \
+      -e "s|zyvor-revati:1.0.1|${IMAGE}|g" \
       "$f" 2>/dev/null || sed -i \
-      -e "s|REGION-docker.pkg.dev/PROJECT_ID/zyvor/revati:1.0.0|${IMAGE}|g" \
-      -e "s|zyvor-revati:1.0.0|${IMAGE}|g" \
+      -e "s|REGION-docker.pkg.dev/PROJECT_ID/zyvor/revati:1.0.1|${IMAGE}|g" \
+      -e "s|zyvor-revati:1.0.1|${IMAGE}|g" \
       "$f"
     rm -f "${f}.bak"
   done

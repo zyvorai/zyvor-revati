@@ -10,7 +10,7 @@ case "$cmd" in
   build-push)
     REGION="${GCP_REGION:-asia-south1}"
     PROJECT_ID="${GCP_PROJECT_ID:-}"
-    IMAGE_TAG="${IMAGE_TAG:-1.0.0}"
+    IMAGE_TAG="${IMAGE_TAG:-1.0.1}"
     if [[ -z "$PROJECT_ID" ]]; then
       echo "Optional cloud path only. For on-prem use: ./scripts/deploy-k8s.sh build" >&2
       echo "GCP_PROJECT_ID is required for build-push" >&2
