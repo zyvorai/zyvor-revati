@@ -136,7 +136,7 @@ REVATI_TENANT=demo go run ./cmd/revati</code></pre>
     <div class="step reveal"><h3>Kubernetes</h3><p>You need kubectl, Docker and a cluster. This builds two images; push them to your registry or import them into the node.</p>
 <p>First set the signing key, as the <a href="https://github.com/zyvorai/zyvor-revati/blob/main/docs/DEPLOYMENT.md">deployment guide</a> shows. Then:</p>
 <pre tabindex="0"><code>./scripts/deploy-k8s.sh build
-docker build -f backend/Dockerfile.gateway -t zyvor-action-gateway:1.0.0 backend
+docker build -f backend/Dockerfile.gateway -t zyvor-action-gateway:1.0.1 backend
 OVERLAY=edge ./scripts/deploy-k8s.sh apply</code></pre>
 <p>Check it. This also ends with PASS.</p>
 <pre tabindex="0"><code>BASE=http://NODE:30808 ./scripts/smoke.sh</code></pre></div>

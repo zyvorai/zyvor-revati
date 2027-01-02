@@ -223,10 +223,10 @@ Manual / overlay apply (advanced):
 
 ```bash
 export REVATI_JWT_SECRET=$(openssl rand -hex 32)
-./scripts/deploy-k8s.sh build                 # zyvor-revati:1.0.0
-docker build -f backend/Dockerfile.gateway -t zyvor-action-gateway:1.0.0 backend
+./scripts/deploy-k8s.sh build                 # zyvor-revati:1.0.1
+docker build -f backend/Dockerfile.gateway -t zyvor-action-gateway:1.0.1 backend
 # Push both to your registry, or import them into each node, for example on k3s:
-docker save zyvor-revati:1.0.0 zyvor-action-gateway:1.0.0 | sudo k3s ctr -n k8s.io images import -
+docker save zyvor-revati:1.0.1 zyvor-action-gateway:1.0.1 | sudo k3s ctr -n k8s.io images import -
 OVERLAY=edge ./scripts/deploy-k8s.sh apply    # one replica, NodePort 30808
 ```
 
@@ -248,7 +248,7 @@ with your own values).
 
 ```bash
 helm upgrade --install revati deploy/helm/zyvor-revati -n zyvor-revati \
-  --set image.repository=REGISTRY/zyvor-revati --set image.tag=1.0.0
+  --set image.repository=REGISTRY/zyvor-revati --set image.tag=1.0.1
 kubectl -n zyvor-revati rollout status deploy/revati
 ```
 
